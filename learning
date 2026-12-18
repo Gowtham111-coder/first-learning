@@ -1,0 +1,75 @@
+
+import streamlit as st
+from transformers import pipeline
+
+# Page configuration
+st.set_page_config(
+    page_title="AI Text Summarizer",
+    page_icon="📝"
+)
+
+# Load AI summarization model
+@st.cache_resource
+def load_model():
+    return pipeline(
+        "summarization",
+        model="sshleifer/distilbart-cnn-12-6"
+    )
+
+summarizer = load_model()
+
+# Application title
+st.title("📝 AI Text Summarizer")
+st.write("Summarize long text into short and meaningful content.")
+
+# Input text
+text = st.text_area(
+    "Enter your text here:",
+    height=250,
+    placeholder="Paste your article or paragraph..."
+)
+
+# Summary length
+max_length = st.slider(
+    "Maximum summary length",
+    min_value=30,
+    max_value=150,
+    value=80
+)
+
+# Summarize button
+if st.button("Generate Summary"):
+
+    if text.strip():
+
+        with st.spinner("Generating summary..."):
+
+            try:
+                result = summarizer(
+                    text,
+                    max_length=max_length,
+                    min_length=20,
+                    do_sample=False,
+                    truncation=True
+                )
+
+                summary = result[0]["summary_text"]
+
+                st.subheader("Generated Summary")
+                st.success(summary)
+
+                st.write(
+                    "Original words:",
+                    len(text.split())
+                )
+
+                st.write(
+                    "Summary words:",
+                    len(summary.split())
+                )
+
+            except Exception as e:
+                st.error(f"Error: {e}")
+
+    else:
+        st.warning("Please enter some text!")
